@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+  <title>Scanner OBD2</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Scanner OBD2</h1>
+    <p id="status" class="status" data-level="off" role="status">
+      <span class="icon" aria-hidden="true">○</span> <span id="status-text">Desconectado</span>
+    </p>
+    <button id="connect" type="button">Conectar ao Scanner-402</button>
+    <p id="unsupported" class="note" hidden>
+      Este navegador não tem Web Bluetooth. Abra a página no Chrome do Android.
+    </p>
+  </header>
+
+  <main id="panel" data-stale="true">
+    <section aria-labelledby="live-title">
+      <h2 id="live-title">Agora</h2>
+      <div class="hero">
+        <span class="label">Rotação</span>
+        <span class="value"><span id="rpm">—</span> <span class="unit">rpm</span></span>
+      </div>
+      <div class="tiles">
+        <div class="tile"><span class="label">Velocidade</span><span class="value"><span id="speed">—</span> <span class="unit">km/h</span></span></div>
+        <div class="tile"><span class="label">Temperatura do motor</span><span class="value"><span id="coolant">—</span> <span class="unit">°C</span></span></div>
+        <div class="tile"><span class="label">Carga do motor</span><span class="value"><span id="load">—</span> <span class="unit">%</span></span></div>
+        <div class="tile"><span class="label">Bateria</span><span class="value"><span id="battery">—</span> <span class="unit">V</span></span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="wear-title">
+      <h2 id="wear-title">Desgaste acumulado</h2>
+      <div class="tiles">
+        <div class="tile"><span class="label">Motor ligado</span><span class="value" id="engine">—</span></div>
+        <div class="tile"><span class="label">Partidas</span><span class="value" id="starts">—</span></div>
+        <div class="tile"><span class="label">Marcha lenta</span><span class="value" id="idle">—</span></div>
+        <div class="tile"><span class="label">Distância</span><span class="value" id="distance">—</span></div>
+      </div>
+    </section>
+
+    <p class="note" id="details"></p>
+  </main>
+</body>
+</html>
