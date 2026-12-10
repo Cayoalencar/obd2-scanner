@@ -6,6 +6,7 @@ export const SERVICE_UUID = uuid(0);
 export const LIVE_UUID = uuid(1);
 export const WEAR_UUID = uuid(2);
 export const STATUS_UUID = uuid(3);
+export const OIL_UUID = uuid(4);
 
 const LIVE = { RPM: 1, SPEED: 2, COOLANT: 4, LOAD: 8, BATTERY: 16 };
 const ELM_STATES = ['disconnected', 'connecting', 'initializing', 'ready'];
@@ -46,5 +47,14 @@ export function decodeStatus(view) {
     obdProtocol: view.getUint8(2),
     sdOk: (view.getUint8(3) & 1) === 1,
     errorCount: view.getUint16(4, true),
+  };
+}
+
+export function decodeOil(view) {
+  check(view, 6);
+  return {
+    lifePct: view.getUint16(1, true) / 100,
+    tripUsedPct: view.getUint16(3, true) / 100,
+    tripColdPct: view.getUint8(5),
   };
 }

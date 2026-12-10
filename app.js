@@ -1,6 +1,7 @@
 // Painel: conecta ao Scanner-402 por Web Bluetooth e mostra os pacotes do contrato.
 import {
-  SERVICE_UUID, LIVE_UUID, WEAR_UUID, STATUS_UUID, decodeLive, decodeWear, decodeStatus,
+  SERVICE_UUID, LIVE_UUID, WEAR_UUID, STATUS_UUID, OIL_UUID,
+  decodeLive, decodeWear, decodeStatus, decodeOil,
 } from './protocol.js';
 
 const STALE_MS = 3000;        // sem pacote live por mais que isso: valores esmaecidos
@@ -8,6 +9,7 @@ const RECONNECT_TRIES = 5;
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('pt-BR');
+const fmtPct = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 const fmt1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 let device = null;
 let lastLive = 0;
@@ -47,6 +49,21 @@ function onWear(view) {
     ? `${fmt1.format(wear.distanceM / 1000)} km` : `${fmt.format(wear.distanceM)} m`;
 }
 
+function onOil(view) {
+  const oil = decodeOil(view);
+  $('oil-life').textContent = fmtPct.format(oil.lifePct);
+  $('oil-trip').textContent = fmtPct.format(oil.tripUsedPct);
+  $('oil-cold').textContent = fmt.format(oil.tripColdPct);
+  const alert = oil.lifePct <= 10 ? ['critical', '✕', 'Trocar o óleo']
+    : oil.lifePct <= 25 ? ['warning', '◐', 'Troca próxima'] : null;
+  $('oil-alert').hidden = !alert;
+  if (alert) {
+    $('oil-alert').dataset.level = alert[0];
+    $('oil-alert').querySelector('.icon').textContent = alert[1];
+    $('oil-alert').querySelector('.text').textContent = alert[2];
+  }
+}
+
 function onStatus(view) {
   const s = decodeStatus(view);
   const states = {
@@ -76,6 +93,12 @@ async function connectGatt() {
   const status = await subscribe(service, STATUS_UUID, (e) => onStatus(e.target.value));
   onWear(await wear.readValue());
   onStatus(await status.readValue());
+  try {
+    const oil = await subscribe(service, OIL_UUID, (e) => onOil(e.target.value));
+    onOil(await oil.readValue());
+  } catch {
+    $('oil-section').hidden = true; // firmware anterior à vida do óleo
+  }
   $('connect').hidden = true;
   keepScreenOn();
 }
